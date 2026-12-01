@@ -1,0 +1,8 @@
+description: "Phantom-tagged UTF-8 byte positions, ranges, and O(log L) line/column resolution for Swift."
+topics:
+  - primitives
+  - text
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
