@@ -1,3 +1,4 @@
+public import Cardinal
 public import Tagged
 
 extension Text {
@@ -7,5 +8,6 @@ extension Text {
 
 extension Text.Line {
 
-    public typealias Column = Text.Count
+    /// A one-based column, counted in bytes from the start of its line.
+    public typealias Column = Tagged<Text.Line, Cardinal>
 }

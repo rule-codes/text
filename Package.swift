@@ -12,10 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Text", targets: ["Text"]),
-
-        .library(name: "Text Foundation Integration", targets: ["Text Foundation Integration"]),
-        .library(name: "Text Test Support", targets: ["Text Test Support"]),
+        .library(name: "Text", targets: ["Text"])
     ],
     traits: [
         .trait(name: "Casing", description: "Casing integration"),
@@ -65,29 +62,12 @@ let package = Package(
             path: "Sources/Text"
         ),
 
-        .target(
-            name: "Text Foundation Integration",
-            dependencies: [
-                .target(name: "Text")
-            ],
-            path: "Sources/Text Foundation Integration"
-        ),
-        .target(
-            name: "Text Test Support",
-            dependencies: [
-                .target(name: "Text"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Tagged", package: "tagged"),
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Text Tests",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Ownership", package: "ownership"),
                 .target(name: "Text"),
-                .target(name: "Text Test Support"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),

@@ -4,7 +4,6 @@ import Ordinal
 import Tagged
 import Testing
 import Text
-import Text_Test_Support
 
 enum `Text Tests` {}
 
@@ -376,7 +375,7 @@ extension `Text Tests` {
             let tracker = Text.Location.Tracker()
 
             #expect(tracker.line == 1)
-            #expect(tracker.lineStart == .zero)
+            #expect(tracker.start == .zero)
             #expect(try tracker.location(at: .zero) == Text.Location(line: 1, column: 1))
         }
 
@@ -393,12 +392,12 @@ extension `Text Tests` {
             var tracker = Text.Location.Tracker()
             try tracker.newline(at: 2)
 
-            #expect(tracker.lineStart == 3)
+            #expect(tracker.start == 3)
             #expect(try tracker.location(at: 3) == Text.Location(line: 2, column: 1))
 
             try tracker.newline(at: 3)
 
-            #expect(tracker.lineStart == 4)
+            #expect(tracker.start == 4)
             #expect(try tracker.location(at: 4) == Text.Location(line: 3, column: 1))
             #expect(try tracker.location(at: 6) == Text.Location(line: 3, column: 3))
         }
@@ -419,12 +418,12 @@ extension `Text Tests` {
             var tracker = Text.Location.Tracker()
             let saved = tracker
             tracker.line = 42
-            tracker.lineStart = 100
+            tracker.start = 100
 
             #expect(try tracker.location(at: 102) == Text.Location(line: 42, column: 3))
 
             tracker.line = saved.line
-            tracker.lineStart = saved.lineStart
+            tracker.start = saved.start
 
             #expect(tracker == saved)
             #expect(try tracker.location(at: .zero) == Text.Location(line: 1, column: 1))
@@ -439,7 +438,7 @@ extension `Text Tests` {
 
             #expect(try tracker.location(at: beforeLast) == Text.Location(line: 1, column: column))
 
-            tracker.lineStart = 1
+            tracker.start = 1
 
             #expect(try tracker.location(at: last) == Text.Location(line: 1, column: column))
         }
@@ -450,7 +449,7 @@ extension `Text Tests` {
             try tracker.newline(at: Text.Position(_unchecked: Ordinal(UInt.max - 1)))
             let last = Text.Position(_unchecked: Ordinal(UInt.max))
 
-            #expect(tracker.lineStart == last)
+            #expect(tracker.start == last)
             #expect(try tracker.location(at: last) == Text.Location(line: 2, column: 1))
         }
 
@@ -510,25 +509,10 @@ extension `Text Tests` {
         }
 
         @Test
-        func `Text line number construction preserves a positive signed integer`() throws {
-            let value: Int = 5
-            let number = try Text.Line.Number(value)
-            #expect(number.underlying == 5)
-        }
-
-        @Test
-        func `Text line number construction accepts signed zero`() throws {
+        func `Exact text line number construction accepts signed zero`() {
             let value: Int = 0
-            let number = try Text.Line.Number(value)
-            #expect(number.underlying == 0)
-        }
-
-        @Test
-        func `init from Int — negative throws`() {
-            let value: Int = -1
-            #expect(throws: Text.Line.Number.Error.negativeSource(-1)) {
-                try Text.Line.Number(value)
-            }
+            let number = Text.Line.Number(exactly: value)
+            #expect(number?.underlying == 0)
         }
 
         @Test
@@ -689,7 +673,7 @@ extension `Text Tests` {
         func `validated line starts preserve typed positions`() throws {
             let map = try #require(Text.Line.Map(validatingLineStarts: [.zero, 4, 9]))
 
-            #expect(map.lineCount == 3)
+            #expect(map.count == 3)
             #expect(map.offset(forLine: 1) == Text.Position.zero)
             #expect(map.offset(forLine: 2) == Text.Position(4))
             #expect(map.offset(forLine: 3) == Text.Position(9))

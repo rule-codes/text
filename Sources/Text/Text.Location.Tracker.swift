@@ -9,12 +9,13 @@ extension Text.Location {
 
         public var line: Text.Line.Number
 
-        public var lineStart: Text.Position
+        /// The position where the current line starts.
+        public var start: Text.Position
 
         @inlinable
         public init() {
             self.line = 1
-            self.lineStart = .zero
+            self.start = .zero
         }
     }
 }
@@ -32,7 +33,7 @@ extension Text.Location.Tracker {
             throw .lineStartOverflow
         }
         line = Text.Line.Number(line.underlying + 1)
-        lineStart = next
+        start = next
     }
 }
 
@@ -42,7 +43,7 @@ extension Text.Location.Tracker {
     public func location(at cursor: Text.Position) throws(Error) -> Text.Location {
         let bytes: Text.Count
         do throws(Text.Range.Error) {
-            bytes = try Text.Range(start: lineStart, end: cursor).count
+            bytes = try Text.Range(start: start, end: cursor).count
         } catch {
             throw .beforeLineStart
         }

@@ -31,7 +31,7 @@ extension Text.Line.Map {
 extension Text.Line.Map {
 
     @inlinable
-    public var lineCount: Int {
+    public var count: Int {
         lineStarts.count
     }
 }
