@@ -12,6 +12,13 @@ extension Text.Location {
         /// The position where the current line starts.
         public var start: Text.Position
 
+        @available(*, deprecated, renamed: "start")
+        @inlinable
+        public var lineStart: Text.Position {
+            get { start }
+            set { start = newValue }
+        }
+
         @inlinable
         public init() {
             self.line = 1
