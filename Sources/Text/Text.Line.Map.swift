@@ -98,8 +98,6 @@ extension Text.Line.Map {
 
 #if Byte
     public import Byte
-    public import Ordinal
-    public import Tagged
 
     extension Text.Line.Map {
 
