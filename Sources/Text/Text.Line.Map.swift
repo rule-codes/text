@@ -34,10 +34,6 @@ extension Text.Line.Map {
     public var count: Int {
         lineStarts.count
     }
-
-    @available(*, deprecated, renamed: "count")
-    @inlinable
-    public var lineCount: Int { count }
 }
 
 extension Text.Line.Map {
