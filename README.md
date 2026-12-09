@@ -1,6 +1,6 @@
 # text
 
-Use this package when a lexer, parser or diagnostic needs to name places in source text by byte offset and report them as human-readable `line:column` locations. Start from `Text.Position` and `Text.Range` for spans, then turn positions into `Text.Location` values with `Text.Line.Map` when the whole content is at hand, or with `Text.Location.Tracker` while a scanner moves forward and reports each newline itself. For a null-terminated platform string handed to or from a C API, use the sibling swift-string instead; for Unicode text you compare, search or edit, use `Swift.String`.
+Use this package when a lexer, parser or diagnostic needs to name places in source text by byte offset and report them as human-readable `line:column` locations. Start from `Text.Position` and `Text.Range` for spans, then turn positions into `Text.Location` values with `Text.Line.Map` when the whole content is at hand, or with `Text.Location.Tracker` while a scanner moves forward and reports each newline itself. For a null-terminated platform string handed to or from a C API, use the sibling string instead; for Unicode text you compare, search or edit, use `Swift.String`.
 
 ## Laws
 
