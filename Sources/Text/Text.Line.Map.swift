@@ -64,7 +64,7 @@ extension Text.Line.Map {
         let displacement: Text.Offset = offset - lineStart
 
         return Text.Line.Column(
-            _unchecked: Cardinal(displacement.difference.magnitude.value.rawValue + 1)
+            _unchecked: displacement.difference.magnitude.value + .one
         )
     }
 
@@ -77,7 +77,7 @@ extension Text.Line.Map {
         let displacement: Text.Offset = offset - lineStart
 
         let column = Text.Line.Column(
-            _unchecked: Cardinal(displacement.difference.magnitude.value.rawValue + 1)
+            _unchecked: displacement.difference.magnitude.value + .one
         )
         return Text.Location(line: lineNumber, column: column)
     }

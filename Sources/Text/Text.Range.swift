@@ -10,7 +10,6 @@ extension Text {
         @usableFromInline
         internal let interval: Interval.Discrete<Text.Position>
 
-        /// Throws ``Error/reversed`` when `end` precedes `start`.
         @inlinable
         public init(start: Text.Position, end: Text.Position) throws(Error) {
             do throws(Interval.Discrete<Text.Position>.Error) {
@@ -20,7 +19,6 @@ extension Text {
             }
         }
 
-        /// Throws ``Error/overflow`` when the end `start + count` is not representable.
         @inlinable
         public init(start: Text.Position, count: Text.Count) throws(Error) {
             do throws(Interval.Discrete<Text.Position>.Error) {

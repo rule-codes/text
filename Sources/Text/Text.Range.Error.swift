@@ -4,10 +4,8 @@ extension Text.Range {
 
     public enum Error: Swift::Error, Hashable, Sendable {
 
-        /// The end precedes the start.
         case reversed
 
-        /// The end is not representable.
         case overflow
     }
 }

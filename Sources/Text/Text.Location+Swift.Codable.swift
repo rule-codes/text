@@ -21,7 +21,7 @@
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(line.underlying, forKey: .line)
 
-            try container.encode(column.underlying.rawValue, forKey: .column)
+            try container.encode(UInt(column.underlying), forKey: .column)
         }
     }
 #endif

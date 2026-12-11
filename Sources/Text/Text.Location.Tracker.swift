@@ -9,7 +9,6 @@ extension Text.Location {
 
         public var line: Text.Line.Number
 
-        /// The position where the current line starts.
         public var start: Text.Position
 
         @inlinable
@@ -22,7 +21,6 @@ extension Text.Location {
 
 extension Text.Location.Tracker {
 
-    /// Starts the next line after the newline at `position`; leaves the tracker unchanged when it throws.
     @inlinable
     public mutating func newline(at position: Text.Position) throws(Error) {
         guard line.underlying != UInt.max else { throw .lineNumberOverflow }
