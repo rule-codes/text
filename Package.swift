@@ -72,15 +72,9 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Carrier", package: "carrier"),
             ],
             path: "Tests/Text Tests"
-        ),
-        .testTarget(
-            name: "Consolidated Text Carrier Tests",
-            dependencies: [
-                .target(name: "Text"), .product(name: "Carrier", package: "carrier"),
-            ],
-            path: "Tests/Consolidated swift-text-carrier"
         ),
     ],
     swiftLanguageModes: [.v6]

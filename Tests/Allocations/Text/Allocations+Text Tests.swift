@@ -16,7 +16,9 @@
             Text.Position(_unchecked: Ordinal(7)),
         ]
         static let map = Text.Line.Map(scanning: Self.content)
-        static let range = try? Text.Range(start: Self.start, end: Self.end)
+        static let range: Text.Range? = {
+            do { return try Text.Range(start: Allocations.start, end: Allocations.end) } catch { return nil }
+        }()
         static let encodedLocation = Data(#"{"line":2,"column":3}"#.utf8)
 
         @Test
@@ -40,7 +42,7 @@
         func `Text Location encode by hand`() {
             let encoder = JSONEncoder()
             Self.record("Text.Location.encode(to:)", expected: 9) {
-                Benchmark.consume(try? encoder.encode(Self.location))
+                do { Benchmark.consume(try encoder.encode(Self.location)) } catch {}
             }
         }
 
@@ -48,7 +50,7 @@
         func `Text Location decode by hand`() {
             let decoder = JSONDecoder()
             Self.record("Text.Location.init(from:)", expected: 11) {
-                Benchmark.consume(try? decoder.decode(Text.Location.self, from: Self.encodedLocation))
+                do { Benchmark.consume(try decoder.decode(Text.Location.self, from: Self.encodedLocation)) } catch {}
             }
         }
 
@@ -56,7 +58,7 @@
         func `Text Location Tracker location by hand`() {
             let tracker = Text.Location.Tracker()
             Self.record("Text.Location.Tracker.location(at:)", expected: 0) {
-                Benchmark.consume(try? tracker.location(at: Self.end))
+                do { Benchmark.consume(try tracker.location(at: Self.end)) } catch {}
             }
         }
 
@@ -64,7 +66,7 @@
         func `Text Location Tracker newline by hand`() {
             Self.record("Text.Location.Tracker.newline(at:)", expected: 0) {
                 var tracker = Text.Location.Tracker()
-                try? tracker.newline(at: Self.start)
+                do { try tracker.newline(at: Self.start) } catch {}
                 Benchmark.consume(tracker)
             }
         }
@@ -115,14 +117,14 @@
         @Test
         func `Text Range init start end by hand`() {
             Self.record("Text.Range.init(start:end:)", expected: 0) {
-                Benchmark.consume(try? Text.Range(start: Self.start, end: Self.end))
+                do { Benchmark.consume(try Text.Range(start: Self.start, end: Self.end)) } catch {}
             }
         }
 
         @Test
         func `Text Range init start count by hand`() {
             Self.record("Text.Range.init(start:count:)", expected: 0) {
-                Benchmark.consume(try? Text.Range(start: Self.start, count: Text.Count(_unchecked: Cardinal(5))))
+                do { Benchmark.consume(try Text.Range(start: Self.start, count: Text.Count(_unchecked: Cardinal(5)))) } catch {}
             }
         }
 
