@@ -2,7 +2,7 @@ public import Interval
 
 extension Text.Range {
 
-    public enum Error: Swift::Error, Hashable, Sendable {
+    public enum Error: Swift::Error, Hashable {
 
         case reversed
 

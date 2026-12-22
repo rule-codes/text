@@ -106,7 +106,7 @@ extension Text.Line.Map {
             starts.append(.zero)
             Self.scan(content) { start in starts.append(Text.Position(_unchecked: Ordinal(UInt(start)))) }
             guard let map = Self(validatingLineStarts: starts) else {
-                preconditionFailure("The byte scanner produced invalid line starts")
+                preconditionFailure()
             }
             self = map
         }
@@ -130,3 +130,6 @@ extension Text.Line.Map {
         }
     }
 #endif
+
+extension Text.Line.Map: Swift.Equatable {}
+extension Text.Line.Map: Swift.Hashable {}
