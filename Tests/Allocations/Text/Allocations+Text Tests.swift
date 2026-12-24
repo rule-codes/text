@@ -91,6 +91,13 @@
         }
 
         @Test
+        func `Text Location init of scanning by hand`() {
+            Self.record("Text.Location.init(of:scanning:)", expected: 0) {
+                Benchmark.consume(Text.Location(of: Self.end, scanning: Self.content[...]))
+            }
+        }
+
+        @Test
         func `Text Line Map count by hand`() {
             Self.record("Text.Line.Map.count", expected: 0) { Benchmark.consume(Self.map.count) }
         }

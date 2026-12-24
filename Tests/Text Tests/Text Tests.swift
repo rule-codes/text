@@ -5,6 +5,10 @@ import Tagged
 import Testing
 import Text
 
+#if Byte
+    import Byte
+#endif
+
 enum `Text Tests` {}
 
 extension `Text Tests` {
@@ -714,6 +718,22 @@ extension `Text Tests` {
             #expect(location.column == 3)
             #expect(location.description == "2:3")
         }
+
+        #if Byte
+            @Test(arguments: ["", "ab", "ab\ncd\r\nef\rg\n", "\r\n\r\n\n\r"])
+            func `a location found by scanning is the one a line map finds`(_ text: String) {
+                let content = text.utf8.map { Byte(bitPattern: $0) }
+                let map = Text.Line.Map(scanning: content)
+                let shifted = ([Byte(bitPattern: 0x0A)] + content).dropFirst()
+
+                for offset in 0...content.count + 1 {
+                    let position = Text.Position(_unchecked: Ordinal(UInt(offset)))
+                    let expected = map.location(for: position)
+                    #expect(Text.Location(of: position, scanning: content[...]) == expected)
+                    #expect(Text.Location(of: position, scanning: shifted) == expected)
+                }
+            }
+        #endif
 
         @Test
         func `Text line maps return the start position for a valid line`() {

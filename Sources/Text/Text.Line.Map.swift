@@ -28,6 +28,16 @@ extension Text.Line.Map {
     }
 }
 
+extension Text.Location {
+
+    @inlinable
+    init(of offset: Text.Position, line: Text.Line.Number, start: Text.Position) {
+        let displacement: Text.Offset = offset - start
+
+        self.init(line: line, column: Text.Line.Column(_unchecked: displacement.difference.magnitude.value + .one))
+    }
+}
+
 extension Text.Line.Map {
 
     @inlinable
@@ -72,14 +82,7 @@ extension Text.Line.Map {
     public func location(for offset: Text.Position) -> Text.Location {
         let lineNumber = line(containing: offset)
         let lineIndex = Int(lineNumber.underlying) - 1
-        let lineStart = lineStarts[lineIndex]
-
-        let displacement: Text.Offset = offset - lineStart
-
-        let column = Text.Line.Column(
-            _unchecked: displacement.difference.magnitude.value + .one
-        )
-        return Text.Location(line: lineNumber, column: column)
+        return Text.Location(of: offset, line: lineNumber, start: lineStarts[lineIndex])
     }
 
     @inlinable
@@ -100,11 +103,11 @@ extension Text.Line.Map {
         @inlinable
         public init(scanning content: [Byte]) {
             var count = 1
-            Self.scan(content) { _ in count += 1 }
+            Self.scan(content[...]) { _ in count += 1 }
             var starts: [Text.Position] = []
             starts.reserveCapacity(count)
             starts.append(.zero)
-            Self.scan(content) { start in starts.append(Text.Position(_unchecked: Ordinal(UInt(start)))) }
+            Self.scan(content[...]) { start in starts.append(Text.Position(_unchecked: Ordinal(UInt(start)))) }
             guard let map = Self(validatingLineStarts: starts) else {
                 preconditionFailure()
             }
@@ -112,21 +115,36 @@ extension Text.Line.Map {
         }
 
         @inlinable
-        static func scan(_ content: [Byte], _ body: (Int) -> Void) {
-            var index = 0
-            let count = content.count
-            while index < count {
+        static func scan(_ content: ArraySlice<Byte>, _ body: (Int) -> Void) {
+            var index = content.startIndex
+            while index < content.endIndex {
                 let byte = content[index]
                 if byte.bitPattern == 0x0A {
-                    body(index + 1)
+                    body(index - content.startIndex + 1)
                 } else if byte.bitPattern == 0x0D {
-                    if content.indices.contains(index + 1) && content[index + 1].bitPattern == 0x0A {
+                    if index + 1 < content.endIndex && content[index + 1].bitPattern == 0x0A {
                         index += 1
                     }
-                    body(index + 1)
+                    body(index - content.startIndex + 1)
                 }
                 index += 1
             }
+        }
+    }
+
+    extension Text.Location {
+
+        @inlinable
+        public init(of offset: Text.Position, scanning content: ArraySlice<Byte>) {
+            var line: UInt = 1
+            var start = Text.Position.zero
+            Text.Line.Map.scan(content) { next in
+                let next = Text.Position(_unchecked: Ordinal(UInt(next)))
+                guard next <= offset else { return }
+                line += 1
+                start = next
+            }
+            self.init(of: offset, line: Text.Line.Number(line), start: start)
         }
     }
 #endif
