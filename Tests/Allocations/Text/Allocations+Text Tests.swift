@@ -73,7 +73,9 @@
 
         @Test
         func `Text Line Map column by hand`() {
-            Self.record("Text.Line.Map.column(for:)", expected: 0) { Benchmark.consume(Self.map.column(for: Self.end)) }
+            Self.record("Text.Line.Map.column(for:)", expected: 0) {
+                do { Benchmark.consume(try Self.map.column(for: Self.end)) } catch {}
+            }
         }
 
         @Test
@@ -86,14 +88,14 @@
         @Test
         func `Text Line Map location by hand`() {
             Self.record("Text.Line.Map.location(for:)", expected: 0) {
-                Benchmark.consume(Self.map.location(for: Self.end))
+                do { Benchmark.consume(try Self.map.location(for: Self.end)) } catch {}
             }
         }
 
         @Test
-        func `Text Location init of scanning by hand`() {
-            Self.record("Text.Location.init(of:scanning:)", expected: 0) {
-                Benchmark.consume(Text.Location(of: Self.end, scanning: Self.content[...]))
+        func `Text Location init of in by hand`() {
+            Self.record("Text.Location.init(of:in:)", expected: 0) {
+                Benchmark.consume(Text.Location(of: Self.content.endIndex, in: Self.content[...]))
             }
         }
 

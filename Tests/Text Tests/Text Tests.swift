@@ -696,24 +696,24 @@ extension `Text Tests` {
         }
 
         @Test
-        func `Text line maps count columns from one within each line`() {
+        func `Text line maps count columns from one within each line`() throws {
 
             let map = lineMap([0, 4])
 
-            #expect(map.column(for: 0) == 1)
+            #expect(try map.column(for: 0) == 1)
 
-            #expect(map.column(for: 2) == 3)
+            #expect(try map.column(for: 2) == 3)
 
-            #expect(map.column(for: 4) == 1)
+            #expect(try map.column(for: 4) == 1)
 
-            #expect(map.column(for: 6) == 3)
+            #expect(try map.column(for: 6) == 3)
         }
 
         @Test
-        func `Text line maps compose the corresponding line column and description`() {
+        func `Text line maps compose the corresponding line column and description`() throws {
 
             let map = lineMap([0, 4])
-            let location = map.location(for: 6)
+            let location = try map.location(for: 6)
             #expect(location.line == 2)
             #expect(location.column == 3)
             #expect(location.description == "2:3")
@@ -721,19 +721,36 @@ extension `Text Tests` {
 
         #if Byte
             @Test(arguments: ["", "ab", "ab\ncd\r\nef\rg\n", "\r\n\r\n\n\r"])
-            func `a location found by scanning is the one a line map finds`(_ text: String) {
+            func `a location found by scanning is the one a line map finds`(_ text: String) throws {
                 let content = text.utf8.map { Byte(bitPattern: $0) }
                 let map = Text.Line.Map(scanning: content)
                 let shifted = ([Byte(bitPattern: 0x0A)] + content).dropFirst()
 
-                for offset in 0...content.count + 1 {
-                    let position = Text.Position(_unchecked: Ordinal(UInt(offset)))
-                    let expected = map.location(for: position)
-                    #expect(Text.Location(of: position, scanning: content[...]) == expected)
-                    #expect(Text.Location(of: position, scanning: shifted) == expected)
+                for offset in 0...content.count {
+                    let expected = try map.location(for: Text.Position(_unchecked: Ordinal(UInt(offset))))
+                    #expect(Text.Location(of: offset, in: content[...]) == expected)
+                    #expect(Text.Location(of: shifted.startIndex + offset, in: shifted) == expected)
                 }
             }
+
+            @Test
+            func `an index outside the content has the location of the nearest end`() {
+                let content = "ab\ncd".utf8.map { Byte(bitPattern: $0) }[1...]
+
+                #expect(Text.Location(of: Int.min, in: content) == Text.Location(line: 1, column: 1))
+                #expect(Text.Location(of: 0, in: content) == Text.Location(line: 1, column: 1))
+                #expect(Text.Location(of: Int.max, in: content) == Text.Location(line: 2, column: 3))
+            }
         #endif
+
+        @Test
+        func `a column past the largest count is an error`() throws {
+            let last = Text.Position(_unchecked: Ordinal(UInt.max))
+
+            #expect(throws: Cardinal.Error.overflow) { try lineMap([0]).column(for: last) }
+            #expect(throws: Cardinal.Error.overflow) { try lineMap([0]).location(for: last) }
+            #expect(try lineMap([0, 1]).location(for: last) == Text.Location(line: 2, column: Text.Line.Column(_unchecked: Cardinal.max)))
+        }
 
         @Test
         func `Text line maps return the start position for a valid line`() {

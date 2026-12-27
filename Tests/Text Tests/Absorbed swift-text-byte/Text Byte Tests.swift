@@ -85,12 +85,12 @@
             }
 
             @Test
-            func `Columns count UTF8 bytes and Unicode line separators remain within a line`() {
+            func `Columns count UTF8 bytes and Unicode line separators remain within a line`() throws {
                 let map = lineMap(for: "é\u{2028}😀\r\nz")
                 #expect(map.count == 2)
                 #expect(offset(in: map, forLine: 2) == 11)
-                #expect(map.column(for: 9) == 10)
-                #expect(map.location(for: 12) == Text.Location(line: 2, column: 2))
+                #expect(try map.column(for: 9) == 10)
+                #expect(try map.location(for: 12) == Text.Location(line: 2, column: 2))
             }
         }
     }

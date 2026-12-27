@@ -31,10 +31,10 @@ extension Text.Line.Map {
 extension Text.Location {
 
     @inlinable
-    init(of offset: Text.Position, line: Text.Line.Number, start: Text.Position) {
+    init(of offset: Text.Position, line: Text.Line.Number, start: Text.Position) throws(Cardinal.Error) {
         let displacement: Text.Offset = offset - start
 
-        self.init(line: line, column: Text.Line.Column(_unchecked: displacement.difference.magnitude.value + .one))
+        self.init(line: line, column: Text.Line.Column(_unchecked: try displacement.difference.magnitude.value.add.exact(.one)))
     }
 }
 
@@ -66,7 +66,7 @@ extension Text.Line.Map {
     }
 
     @inlinable
-    public func column(for offset: Text.Position) -> Text.Line.Column {
+    public func column(for offset: Text.Position) throws(Cardinal.Error) -> Text.Line.Column {
         let lineNumber = line(containing: offset)
         let lineIndex = Int(lineNumber.underlying) - 1
         let lineStart = lineStarts[lineIndex]
@@ -74,15 +74,15 @@ extension Text.Line.Map {
         let displacement: Text.Offset = offset - lineStart
 
         return Text.Line.Column(
-            _unchecked: displacement.difference.magnitude.value + .one
+            _unchecked: try displacement.difference.magnitude.value.add.exact(.one)
         )
     }
 
     @inlinable
-    public func location(for offset: Text.Position) -> Text.Location {
+    public func location(for offset: Text.Position) throws(Cardinal.Error) -> Text.Location {
         let lineNumber = line(containing: offset)
         let lineIndex = Int(lineNumber.underlying) - 1
-        return Text.Location(of: offset, line: lineNumber, start: lineStarts[lineIndex])
+        return try Text.Location(of: offset, line: lineNumber, start: lineStarts[lineIndex])
     }
 
     @inlinable
@@ -135,16 +135,19 @@ extension Text.Line.Map {
     extension Text.Location {
 
         @inlinable
-        public init(of offset: Text.Position, scanning content: ArraySlice<Byte>) {
+        public init(of index: ArraySlice<Byte>.Index, in content: ArraySlice<Byte>) {
+            let offset = Swift.min(Swift.max(index, content.startIndex), content.endIndex) - content.startIndex
             var line: UInt = 1
-            var start = Text.Position.zero
+            var start = 0
             Text.Line.Map.scan(content) { next in
-                let next = Text.Position(_unchecked: Ordinal(UInt(next)))
                 guard next <= offset else { return }
                 line += 1
                 start = next
             }
-            self.init(of: offset, line: Text.Line.Number(line), start: start)
+            self.init(
+                line: Text.Line.Number(line),
+                column: Text.Line.Column(_unchecked: Cardinal(UInt(offset - start)).add.saturating(.one))
+            )
         }
     }
 #endif
