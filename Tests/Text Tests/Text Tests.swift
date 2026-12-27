@@ -744,6 +744,18 @@ extension `Text Tests` {
         #endif
 
         @Test
+        func `every position lies on the last line that starts at or before it`() {
+            let starts: [UInt] = [0, 1, 4, 5, 9, 12, 20]
+            for count in 1...starts.count {
+                let map = lineMap(starts.prefix(count).map { Text.Position(_unchecked: Ordinal($0)) })
+                for offset in 0...UInt(21) {
+                    let line = map.line(containing: Text.Position(_unchecked: Ordinal(offset)))
+                    #expect(line == Text.Line.Number(UInt(starts.prefix(count).filter { $0 <= offset }.count)))
+                }
+            }
+        }
+
+        @Test
         func `a column past the largest count is an error`() throws {
             let last = Text.Position(_unchecked: Ordinal(UInt.max))
 

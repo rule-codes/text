@@ -30,7 +30,7 @@ extension Text.Location.Tracker {
         } catch {
             throw .lineStartOverflow
         }
-        line = Text.Line.Number(line.underlying + 1)
+        line = Text.Line.Number(line.underlying &+ 1)
         start = next
     }
 }

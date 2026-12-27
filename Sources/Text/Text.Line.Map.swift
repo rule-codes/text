@@ -1,5 +1,4 @@
 public import Cardinal
-public import Difference
 public import Ordinal
 public import Tagged
 
@@ -9,6 +8,11 @@ extension Text.Line {
 
         @usableFromInline
         internal let lineStarts: [Text.Position]
+
+        @inlinable
+        init(lineStarts: [Text.Position]) {
+            self.lineStarts = lineStarts
+        }
     }
 }
 
@@ -24,7 +28,7 @@ extension Text.Line.Map {
             previous = start
         }
 
-        self.lineStarts = lineStarts
+        self.init(lineStarts: lineStarts)
     }
 }
 
@@ -32,9 +36,9 @@ extension Text.Location {
 
     @inlinable
     init(of offset: Text.Position, line: Text.Line.Number, start: Text.Position) throws(Cardinal.Error) {
-        let displacement: Text.Offset = offset - start
+        let bytes = Cardinal(offset.underlying).subtract.saturating(Cardinal(start.underlying))
 
-        self.init(line: line, column: Text.Line.Column(_unchecked: try displacement.difference.magnitude.value.add.exact(.one)))
+        self.init(line: line, column: Text.Line.Column(_unchecked: try bytes.add.exact(.one)))
     }
 }
 
@@ -50,48 +54,46 @@ extension Text.Line.Map {
 
     @inlinable
     public func line(containing offset: Text.Position) -> Text.Line.Number {
-
-        var low = 0
-        var high = lineStarts.count
-        while low < high {
-            let mid = low + (high - low) / 2
-            if lineStarts[mid] <= offset {
-                low = mid + 1
-            } else {
-                high = mid
-            }
-        }
-
-        return Text.Line.Number(UInt(low))
+        Text.Line.Number(UInt(bitPattern: starts(through: offset)))
     }
 
     @inlinable
     public func column(for offset: Text.Position) throws(Cardinal.Error) -> Text.Line.Column {
-        let lineNumber = line(containing: offset)
-        let lineIndex = Int(lineNumber.underlying) - 1
-        let lineStart = lineStarts[lineIndex]
-
-        let displacement: Text.Offset = offset - lineStart
-
-        return Text.Line.Column(
-            _unchecked: try displacement.difference.magnitude.value.add.exact(.one)
-        )
+        try location(for: offset).column
     }
 
     @inlinable
     public func location(for offset: Text.Position) throws(Cardinal.Error) -> Text.Location {
-        let lineNumber = line(containing: offset)
-        let lineIndex = Int(lineNumber.underlying) - 1
-        return try Text.Location(of: offset, line: lineNumber, start: lineStarts[lineIndex])
+        let count = starts(through: offset)
+        let line = Text.Line.Number(UInt(bitPattern: count))
+        return try Text.Location(of: offset, line: line, start: start(at: count &- 1))
+    }
+
+    @inlinable
+    func starts(through offset: Text.Position) -> Int {
+        var low = 0
+        var high = lineStarts.count
+        while low < high {
+            let mid = low &+ (high &- low) / 2
+            if start(at: mid) <= offset {
+                low = mid &+ 1
+            } else {
+                high = mid
+            }
+        }
+        return low
+    }
+
+    @inlinable
+    @inline(__always)
+    func start(at index: Int) -> Text.Position {
+        lineStarts[index]
     }
 
     @inlinable
     public func offset(forLine line: Text.Line.Number) -> Text.Position? {
-        guard line.underlying > 0, line.underlying <= UInt(lineStarts.count) else {
-            return nil
-        }
-        let index = Int(line.underlying - 1)
-        return lineStarts[index]
+        guard line > 0, let index = Int(exactly: line.underlying &- 1), index < lineStarts.count else { return nil }
+        return start(at: index)
     }
 }
 
@@ -103,32 +105,26 @@ extension Text.Line.Map {
         @inlinable
         public init(scanning content: [Byte]) {
             var count = 1
-            Self.scan(content[...]) { _ in count += 1 }
+            Self.scan(content[...], through: .max) { _ in count &+= 1 }
             var starts: [Text.Position] = []
             starts.reserveCapacity(count)
             starts.append(.zero)
-            Self.scan(content[...]) { start in starts.append(Text.Position(_unchecked: Ordinal(UInt(start)))) }
-            guard let map = Self(validatingLineStarts: starts) else {
-                preconditionFailure()
-            }
-            self = map
+            Self.scan(content[...], through: .max) { start in starts.append(Text.Position(_unchecked: Ordinal(start))) }
+            self.init(lineStarts: starts)
         }
 
         @inlinable
-        static func scan(_ content: ArraySlice<Byte>, _ body: (Int) -> Void) {
-            var index = content.startIndex
-            while index < content.endIndex {
-                let byte = content[index]
-                if byte.bitPattern == 0x0A {
-                    body(index - content.startIndex + 1)
-                } else if byte.bitPattern == 0x0D {
-                    if index + 1 < content.endIndex && content[index + 1].bitPattern == 0x0A {
-                        index += 1
-                    }
-                    body(index - content.startIndex + 1)
-                }
-                index += 1
+        static func scan(_ content: ArraySlice<Byte>, through offset: UInt, _ body: (UInt) -> Void) {
+            var end: UInt = 0
+            var followsReturn = false
+            for byte in content {
+                if followsReturn, byte.bitPattern != 0x0A { body(end) }
+                if end == offset { return }
+                end &+= 1
+                if byte.bitPattern == 0x0A { body(end) }
+                followsReturn = byte.bitPattern == 0x0D
             }
+            if followsReturn { body(end) }
         }
     }
 
@@ -136,17 +132,17 @@ extension Text.Line.Map {
 
         @inlinable
         public init(of index: ArraySlice<Byte>.Index, in content: ArraySlice<Byte>) {
-            let offset = Swift.min(Swift.max(index, content.startIndex), content.endIndex) - content.startIndex
+            let index = Swift.min(Swift.max(index, content.startIndex), content.endIndex)
+            let offset = UInt(bitPattern: index &- content.startIndex)
             var line: UInt = 1
-            var start = 0
-            Text.Line.Map.scan(content) { next in
-                guard next <= offset else { return }
-                line += 1
+            var start: UInt = 0
+            Text.Line.Map.scan(content, through: offset) { next in
+                line &+= 1
                 start = next
             }
             self.init(
                 line: Text.Line.Number(line),
-                column: Text.Line.Column(_unchecked: Cardinal(UInt(offset - start)).add.saturating(.one))
+                column: Text.Line.Column(_unchecked: Cardinal(offset &- start &+ 1))
             )
         }
     }
