@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Text/Text.Line.Map.swift start index",
+    "digest": "02212c47352651a1-c14f9f61a0f2a564",
+    "claim": "safe",
+    "reason": "Its callers hand over an index from 0 to lineStarts.count - 1. starts(through:) takes the middle of low..<high, which lies within 0..<count. offset(forLine:) tests the index against the count after it refused line 0. location(for:) takes starts(through:) - 1, and that count is at least 1: both initializers, validatingLineStarts and scanning, keep only a list whose first start is zero, and zero is at or before every offset.",
+    "writer": 9730
+  },
+  {
+    "place": "Sources/Text/Text.Line.Map.swift Text.Line.Map.init call",
+    "digest": "6fc3d4e90afa47a1",
+    "claim": "unnoticeable",
+    "reason": "This first scan only counts the lines for reserveCapacity. Without it the array grows while the second scan appends, and holds the same starts: the change costs allocations and changes no result.",
+    "writer": 9730
+  }
+]
