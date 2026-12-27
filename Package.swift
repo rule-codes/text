@@ -51,7 +51,7 @@ let package = Package(
             name: "Text",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Ownership", package: "ownership"),
+                .product(name: "Ownership", package: "ownership", condition: .when(traits: ["Ownership"])),
                 .product(name: "Carrier", package: "carrier"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -66,7 +66,7 @@ let package = Package(
             name: "Text Tests",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Ownership", package: "ownership"),
+                .product(name: "Ownership", package: "ownership", condition: .when(traits: ["Ownership"])),
                 .target(name: "Text"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Cardinal", package: "cardinal"),
