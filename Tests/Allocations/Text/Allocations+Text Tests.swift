@@ -5,15 +5,15 @@
     import Text
 
     extension Allocations {
-        static let start = Text.Position(_unchecked: Ordinal(2))
-        static let end = Text.Position(_unchecked: Ordinal(7))
+        static let start = Text.Position(2)
+        static let end = Text.Position(7)
         static let location = Text.Location(line: 2, column: Text.Line.Column(_unchecked: Cardinal(3)))
         static let later = Text.Location(line: 4, column: Text.Line.Column(_unchecked: Cardinal.one))
-        static let content: [Byte] = Array("ab\ncd\r\nef\n".utf8).map { Byte(bitPattern: $0) }
+        static let content: [Byte] = [Byte](utf8: "ab\ncd\r\nef\n")
         static let lineStarts = [
-            Text.Position(_unchecked: Ordinal(0)),
-            Text.Position(_unchecked: Ordinal(3)),
-            Text.Position(_unchecked: Ordinal(7)),
+            Text.Position(0),
+            Text.Position(3),
+            Text.Position(7),
         ]
         static let map = Text.Line.Map(scanning: Self.content)
         static let range: Text.Range? = {

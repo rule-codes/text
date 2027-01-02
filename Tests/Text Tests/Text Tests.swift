@@ -285,8 +285,8 @@ extension `Text Tests` {
 
         @Test
         func `Text ranges preserve the full unsigned extent through both constructors`() throws {
-            let last = Text.Position(_unchecked: Ordinal(UInt.max))
-            let count = Text.Count(_unchecked: Cardinal(UInt.max))
+            let last = Text.Position(_unchecked: Ordinal.max)
+            let count = Text.Count(_unchecked: Cardinal.max)
             let endpoints = try Text.Range(start: .zero, end: last)
             let counted = try Text.Range(start: .zero, count: count)
 
@@ -305,7 +305,7 @@ extension `Text Tests` {
 
         @Test
         func `Both text range constructors accept an empty extent at the greatest position`() throws {
-            let last = Text.Position(_unchecked: Ordinal(UInt.max))
+            let last = Text.Position(_unchecked: Ordinal.max)
             let endpoints = try Text.Range(start: last, end: last)
             let counted = try Text.Range(start: last, count: .zero)
 
@@ -325,7 +325,7 @@ extension `Text Tests` {
             let range = try Text.Range(start: 1, count: count)
 
             #expect(range.start == 1)
-            #expect(range.end == Text.Position(_unchecked: Ordinal(UInt.max)))
+            #expect(range.end == Text.Position(_unchecked: Ordinal.max))
             #expect(range.count == count)
             #expect(!range.contains(.zero))
             #expect(range.contains(1))
@@ -354,7 +354,7 @@ extension `Text Tests` {
 
         @Test
         func `Text range construction throws overflow when the exclusive end is not representable`() {
-            let last = Text.Position(_unchecked: Ordinal(UInt.max))
+            let last = Text.Position(_unchecked: Ordinal.max)
             #expect(throws: Text.Range.Error.overflow) {
                 _ = try Text.Range(start: last, count: .one)
             }
@@ -386,7 +386,7 @@ extension `Text Tests` {
         @Test
         func `Text location tracker columns count UTF8 bytes from one`() throws {
             let tracker = Text.Location.Tracker()
-            let cursor = Text.Position(_unchecked: Ordinal(UInt("é🦊".utf8.count)))
+            let cursor = Text.Position(UInt("é🦊".utf8.count))
 
             #expect(try tracker.location(at: cursor) == Text.Location(line: 1, column: 7))
         }
@@ -437,8 +437,8 @@ extension `Text Tests` {
         func `Text location trackers preserve the greatest representable one based column`() throws {
             var tracker = Text.Location.Tracker()
             let beforeLast = Text.Position(_unchecked: Ordinal(UInt.max - 1))
-            let last = Text.Position(_unchecked: Ordinal(UInt.max))
-            let column = Text.Line.Column(_unchecked: Cardinal(UInt.max))
+            let last = Text.Position(_unchecked: Ordinal.max)
+            let column = Text.Line.Column(_unchecked: Cardinal.max)
 
             #expect(try tracker.location(at: beforeLast) == Text.Location(line: 1, column: column))
 
@@ -451,7 +451,7 @@ extension `Text Tests` {
         func `A text location tracker line can start at the greatest position`() throws {
             var tracker = Text.Location.Tracker()
             try tracker.newline(at: Text.Position(_unchecked: Ordinal(UInt.max - 1)))
-            let last = Text.Position(_unchecked: Ordinal(UInt.max))
+            let last = Text.Position(_unchecked: Ordinal.max)
 
             #expect(tracker.start == last)
             #expect(try tracker.location(at: last) == Text.Location(line: 2, column: 1))
@@ -470,7 +470,7 @@ extension `Text Tests` {
         func `Text location queries throw when the one based column is not representable`() {
             let tracker = Text.Location.Tracker()
             #expect(throws: Text.Location.Tracker.Error.columnOverflow) {
-                _ = try tracker.location(at: Text.Position(_unchecked: Ordinal(UInt.max)))
+                _ = try tracker.location(at: Text.Position(_unchecked: Ordinal.max))
             }
         }
 
@@ -478,7 +478,7 @@ extension `Text Tests` {
         func `Text location newline transitions throw and keep state when the next line start is not representable`() {
             var tracker = Text.Location.Tracker()
             #expect(throws: Text.Location.Tracker.Error.lineStartOverflow) {
-                try tracker.newline(at: Text.Position(_unchecked: Ordinal(UInt.max)))
+                try tracker.newline(at: Text.Position(_unchecked: Ordinal.max))
             }
             #expect(tracker == Text.Location.Tracker())
         }
@@ -722,12 +722,12 @@ extension `Text Tests` {
         #if Byte
             @Test(arguments: ["", "ab", "ab\ncd\r\nef\rg\n", "\r\n\r\n\n\r"])
             func `a location found by scanning is the one a line map finds`(_ text: String) throws {
-                let content = text.utf8.map { Byte(bitPattern: $0) }
+                let content = [Byte](utf8: text)
                 let map = Text.Line.Map(scanning: content)
                 let shifted = ([Byte(bitPattern: 0x0A)] + content).dropFirst()
 
                 for offset in 0...content.count {
-                    let expected = try map.location(for: Text.Position(_unchecked: Ordinal(UInt(offset))))
+                    let expected = try map.location(for: Text.Position(UInt(offset)))
                     #expect(Text.Location(of: offset, in: content[...]) == expected)
                     #expect(Text.Location(of: shifted.startIndex + offset, in: shifted) == expected)
                 }
@@ -735,7 +735,7 @@ extension `Text Tests` {
 
             @Test
             func `an index outside the content has the location of the nearest end`() {
-                let content = "ab\ncd".utf8.map { Byte(bitPattern: $0) }[1...]
+                let content = [Byte](utf8: "ab\ncd")[1...]
 
                 #expect(Text.Location(of: Int.min, in: content) == Text.Location(line: 1, column: 1))
                 #expect(Text.Location(of: 0, in: content) == Text.Location(line: 1, column: 1))
@@ -757,7 +757,7 @@ extension `Text Tests` {
 
         @Test
         func `a column past the largest count is an error`() throws {
-            let last = Text.Position(_unchecked: Ordinal(UInt.max))
+            let last = Text.Position(_unchecked: Ordinal.max)
 
             #expect(throws: Cardinal.Error.overflow) { try lineMap([0]).column(for: last) }
             #expect(throws: Cardinal.Error.overflow) { try lineMap([0]).location(for: last) }
@@ -787,7 +787,7 @@ extension `Text Tests` {
 
         @Test
         func `Line start lookups preserve byte positions beyond the signed limit`() {
-            let last = Text.Position(_unchecked: Ordinal(UInt.max))
+            let last = Text.Position(_unchecked: Ordinal.max)
             let map = lineMap([.zero, last])
             #expect(map.offset(forLine: 1) == .zero)
             #expect(map.offset(forLine: 2) == last)
